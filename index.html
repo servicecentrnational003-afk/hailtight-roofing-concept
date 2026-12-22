@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hailtight Roofing — trace your roof, throw a storm at it (concept)</title>
+  <meta name="description" content="Concept site for a Dallas–Fort Worth roofing company: trace your roof on a real satellite photo, raise it in 3D, test it against hail, see it in thermal and get a line-by-line quote.">
+  <meta property="og:title" content="Hailtight Roofing — hail country, measured in 3D">
+  <meta property="og:description" content="Trace your roof on a real satellite photo, raise it in 3D, throw a hailstorm at it. Concept site.">
+  <meta property="og:url" content="https://servicecentrnational003-afk.github.io/hailtight-roofing-concept/">
+  <meta property="og:image" content="https://servicecentrnational003-afk.github.io/hailtight-roofing-concept/promo/cover.jpg">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0a0f17">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=3">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#studio" data-i="nav.measure">Measure</a>
+
+  <header class="top">
+    <a class="logo" href="#top" aria-label="Hailtight Roofing">
+      <svg viewBox="0 0 40 28" aria-hidden="true"><path d="M2 26 L20 4 L38 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="miter"/><circle cx="31" cy="7" r="3.2" fill="#ff5b1f"/></svg>
+      <span>HAILTIGHT</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#studio" data-i="nav.measure"></a>
+      <a href="#quote" data-i="nav.quote"></a>
+      <a href="#inspect" data-i="nav.inspect"></a>
+      <a href="#materials" data-i="nav.materials"></a>
+    </nav>
+    <div class="langs" role="group" id="langs">
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="es">ES</button>
+    </div>
+    <a class="btn btn-sm" href="#inspect" data-i="cta"></a>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="hero-bg" aria-hidden="true"><img src="img/hero-storm.jpg" alt="" width="1536" height="864"></div>
+      <canvas class="hero-storm" id="heroStorm" aria-hidden="true"></canvas>
+      <div class="hero-flash" id="heroFlash" aria-hidden="true"></div>
+      <div class="hero-in">
+        <p class="kicker" data-i="hero.kicker"></p>
+        <h1><span data-i="hero.t1"></span> <span class="out" data-i="hero.t2"></span></h1>
+        <p class="lead" data-i="hero.lead"></p>
+        <div class="row">
+          <a class="btn btn-big" href="#studio" data-i="hero.go"></a>
+          <a class="btn btn-ghost" href="#inspect" data-i="hero.inspect"></a>
+        </div>
+        <ul class="facts" id="facts"></ul>
+      </div>
+      <p class="hero-scroll" aria-hidden="true"><span data-i="hero.scroll"></span></p>
+    </section>
+
+    <section class="studio" id="studio" aria-labelledby="studioTitle">
+      <div class="stage">
+        <canvas id="scene"></canvas>
+        <div class="labels" aria-hidden="true"></div>
+        <div class="loading" id="loading" role="status"><span class="spin" aria-hidden="true"></span><span data-i="st.loading"></span></div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="viewbar" role="group">
+          <button type="button" id="vTop" data-i="v.top"></button>
+          <button type="button" id="v3d" data-i="v.3d"></button>
+          <button type="button" id="zIn" class="sq">+</button>
+          <button type="button" id="zOut" class="sq">−</button>
+        </div>
+        <dl class="hud" id="hud">
+          <div><dt data-i="hud.area"></dt><dd id="hArea">—</dd></div>
+          <div><dt data-i="hud.squares"></dt><dd id="hSq">—</dd></div>
+          <div><dt data-i="hud.pitch"></dt><dd id="hPitch">—</dd></div>
+          <div><dt data-i="hud.facets"></dt><dd id="hFacets">—</dd></div>
+        </dl>
+        <div class="legend" id="legend" hidden>
+          <span>70°F</span><i aria-hidden="true"></i><span>180°F</span>
+        </div>
+        <p class="attrib" data-i="foot.esri"></p>
+      </div>
+
+      <aside class="panel" aria-label="Roof studio">
+        <ol class="steps" id="steps"></ol>
+
+        <div class="pane" data-pane="0">
+          <h2 id="studioTitle" data-i="t.title"></h2>
+          <p data-i="t.text"></p>
+          <p class="count" id="tCount"></p>
+          <div class="row">
+            <button type="button" class="btn" id="tSample" data-i="t.sample"></button>
+            <button type="button" class="chip" id="tFinish" data-i="t.finish" disabled></button>
+            <button type="button" class="chip" id="tUndo" data-i="t.undo" disabled></button>
+            <button type="button" class="chip" id="tClear" data-i="t.clear" disabled></button>
+          </div>
+          <p class="err" id="tErr" role="alert"></p>
+        </div>
+
+        <div class="pane" data-pane="1" hidden>
+          <h2 data-i="s.title"></h2>
+          <p data-i="s.text"></p>
+          <label class="slider">
+            <span><b data-i="s.pitch"></b> <output id="pitchOut">6/12</output></span>
+            <input type="range" id="pitch" min="3" max="12" step="1" value="6">
+          </label>
+          <div class="field">
+            <span class="lbl" data-i="s.stories"></span>
+            <div class="seg" id="stories" role="group">
+              <button type="button" data-n="1" aria-pressed="true" data-i="s.one"></button>
+              <button type="button" data-n="2" aria-pressed="false" data-i="s.two"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane" data-pane="2" hidden>
+          <h2 data-i="m.title"></h2>
+          <p data-i="m.text"></p>
+          <div class="mats" id="mats"></div>
+          <div class="colors" id="colors" role="group"></div>
+        </div>
+
+        <div class="pane" data-pane="3" hidden>
+          <h2 data-i="h.title"></h2>
+          <p data-i="h.text"></p>
+          <div class="field">
+            <span class="lbl" data-i="h.size"></span>
+            <div class="sizes" id="hailSizes" role="group"></div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-storm" id="stormGo" data-i="h.start"></button>
+            <label class="toggle"><input type="checkbox" id="sound" checked><span data-i="h.sound"></span></label>
+          </div>
+          <div class="meter">
+            <div><b id="mHits">0</b><span data-i="h.hits"></span></div>
+            <div><b id="mDmg">0</b><span data-i="h.damaged"></span></div>
+            <div><b id="mSq">0</b><span data-i="h.square"></span></div>
+          </div>
+          <p class="verdict" id="verdict" aria-live="polite"></p>
+          <div class="row">
+            <button type="button" class="chip" id="stormReset" data-i="h.reset"></button>
+            <button type="button" class="chip" id="stormCompare" data-i="h.compare" hidden></button>
+          </div>
+        </div>
+
+        <div class="pane" data-pane="4" hidden>
+          <h2 data-i="x.title"></h2>
+          <p data-i="x.text"></p>
+          <label class="slider">
+            <span><b data-i="x.time"></b> <output id="hourOut">3:00 PM</output></span>
+            <input type="range" id="hour" min="6" max="20" step="0.25" value="15">
+          </label>
+          <div class="temps">
+            <div><span data-i="x.roof"></span><b id="tRoof">—</b></div>
+            <div><span data-i="x.air"></span><b id="tAir">—</b></div>
+          </div>
+          <p class="cooler" id="cooler"></p>
+          <a class="btn" href="#quote" data-i="x.quote"></a>
+        </div>
+
+        <div class="pane-nav">
+          <button type="button" class="chip" id="prev" aria-label="Previous step">←</button>
+          <button type="button" class="btn" id="next">→</button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="quote" id="quote">
+      <div class="wrap">
+        <div class="q-head">
+          <p class="kicker" data-i="q.kicker"></p>
+          <h2 data-i="q.title"></h2>
+          <p class="summary" id="qSummary"></p>
+        </div>
+        <div class="q-empty" id="qEmpty">
+          <p data-i="q.empty"></p>
+          <a class="btn" href="#studio" data-i="q.toStudio"></a>
+        </div>
+        <div class="q-body" id="qBody" hidden>
+          <figure class="q-shot"><img id="qShot" alt="" width="640" height="400"></figure>
+          <div class="receipt">
+            <table id="qTable"><tbody></tbody></table>
+            <div class="q-total"><span data-i="q.total"></span><b id="qTotal">$0</b></div>
+            <div class="finance">
+              <span class="lbl" data-i="q.finance"></span>
+              <div class="seg" id="terms" role="group">
+                <button type="button" data-m="60">60</button>
+                <button type="button" data-m="84">84</button>
+                <button type="button" data-m="120" aria-pressed="true">120</button>
+              </div>
+              <span class="mo"><b id="qMonthly">$0</b><span data-i="q.mo"></span></span>
+              <small data-i="q.apr"></small>
+            </div>
+            <label class="toggle claim"><input type="checkbox" id="claim"><span data-i="q.claim"></span></label>
+            <div class="deduct" id="deduct" hidden>
+              <label for="deductible" data-i="q.deductible"></label>
+              <input id="deductible" type="number" inputmode="numeric" min="0" step="250" value="2500">
+              <p><span data-i="q.youPay"></span> <b id="qPay">$2,500</b></p>
+            </div>
+            <p class="hint" data-i="q.note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="inspect" id="inspect">
+      <div class="wrap i-grid">
+        <div class="i-photo"><img src="img/drone.jpg" alt="" width="1536" height="864" loading="lazy"></div>
+        <div class="i-form">
+          <p class="kicker" data-i="b.kicker"></p>
+          <h2 data-i="b.title"></h2>
+          <p class="lead" data-i="b.lead"></p>
+          <form id="book" novalidate>
+            <fieldset>
+              <legend data-i="b.date"></legend>
+              <div class="days" id="days"></div>
+            </fieldset>
+            <fieldset>
+              <legend data-i="b.time"></legend>
+              <div class="slots" id="slots"></div>
+            </fieldset>
+            <p class="err" id="eSlot"></p>
+            <div class="two">
+              <div class="field"><label for="bName" data-i="b.name"></label><input id="bName" autocomplete="name" aria-describedby="eName"><p class="err" id="eName"></p></div>
+              <div class="field"><label for="bPhone" data-i="b.phone"></label><input id="bPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(214) 555-0147" aria-describedby="ePhone"><p class="err" id="ePhone"></p></div>
+            </div>
+            <div class="field"><label for="bEmail" data-i="b.email"></label><input id="bEmail" type="email" autocomplete="email" aria-describedby="eEmail"><p class="err" id="eEmail"></p></div>
+            <div class="field"><label for="bAddr" data-i="b.address"></label><input id="bAddr" autocomplete="street-address" placeholder="4512 Willow Bend Dr, Plano, TX" aria-describedby="eAddr"><p class="err" id="eAddr"></p></div>
+            <p class="err" id="eLeft" role="alert"></p>
+            <button class="btn btn-big btn-wide" type="submit" data-i="b.submit"></button>
+            <p class="hint" data-i="b.note"></p>
+          </form>
+          <div class="done" id="done" hidden tabindex="-1">
+            <h3 data-i="d.title"></h3>
+            <p id="dText"></p>
+            <p class="code"><span data-i="d.code"></span> <b id="dCode"></b></p>
+            <button type="button" class="chip" id="dAgain" data-i="d.again"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="materials" id="materials">
+      <div class="wrap">
+        <p class="kicker" data-i="mat.kicker"></p>
+        <h2 data-i="mat.title"></h2>
+        <div class="table-wrap"><table class="mtable" id="mTable"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><b>HAILTIGHT</b> · <span data-i="foot.phone"></span></p>
+    <p data-i="foot.c"></p>
+    <p data-i="foot.esri"></p>
+  </footer>
+
+  <script src="js/i18n.js?v=2"></script>
+  <script type="module" src="js/main.js?v=2"></script>
+</body>
+</html>
